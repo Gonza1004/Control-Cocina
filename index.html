@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7b9d7a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Control Cocina">
+  <meta name="description" content="Controla el stock de tu cocina y prepara tu lista de compras mensual.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Control Cocina</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Organizacion del hogar</p>
+        <h1>Control Cocina</h1>
+        <p class="hero-copy">Stock claro, compras rapidas y todo a mano desde tu tablet.</p>
+      </div>
+      <button class="install-button primary-button hidden" id="installButton" type="button">Instalar app</button>
+    </header>
+
+    <main class="layout">
+      <section class="overview" aria-label="Resumen general">
+        <article class="summary-tile">
+          <span class="summary-label">Productos cargados</span>
+          <strong class="summary-value" id="totalProducts">0</strong>
+        </article>
+        <article class="summary-tile">
+          <span class="summary-label">Unidades totales</span>
+          <strong class="summary-value" id="totalUnits">0</strong>
+        </article>
+        <article class="summary-tile accent">
+          <span class="summary-label">Faltantes del mes</span>
+          <strong class="summary-value" id="missingItems">0</strong>
+        </article>
+        <article class="summary-tile calm">
+          <span class="summary-label">Stock bajo</span>
+          <strong class="summary-value" id="lowStockItems">0</strong>
+        </article>
+        <article class="summary-tile expiry">
+          <span class="summary-label">Por vencer</span>
+          <strong class="summary-value" id="urgentExpiryItems">0</strong>
+        </article>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones principales">
+        <button class="tab active" data-tab="alacena" type="button">Alacena</button>
+        <button class="tab" data-tab="heladera" type="button">Heladera</button>
+        <button class="tab" data-tab="frutas-verduras" type="button">Frutas y verduras</button>
+        <button class="tab" data-tab="compras" type="button">Compras</button>
+        <button class="tab" data-tab="nutricion" type="button">Nutricion</button>
+      </nav>
+
+      <section class="panel active" id="panel-alacena" aria-labelledby="heading-alacena">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-alacena">Alacena</h2>
+            <p>Harinas, secos y todo lo que vive fuera de la heladera.</p>
+          </div>
+          <button class="primary-button" data-open-add="alacena" type="button">Agregar producto</button>
+        </div>
+        <div class="product-grid" id="list-alacena"></div>
+      </section>
+
+      <section class="panel" id="panel-heladera" aria-labelledby="heading-heladera">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-heladera">Heladera</h2>
+            <p>Lacteos, huevos, aderezos y productos refrigerados.</p>
+          </div>
+          <button class="primary-button" data-open-add="heladera" type="button">Agregar producto</button>
+        </div>
+        <div class="product-grid" id="list-heladera"></div>
+      </section>
+
+      <section class="panel" id="panel-frutas-verduras" aria-labelledby="heading-frutas-verduras">
+        <div class="panel-header">
+          <div>
+            <h2 id="heading-frutas-verduras">Frutas y verduras</h2>
+            <p>Lo fresco del dia a dia, ordenado para mirar de un golpe.</p>
+          </div>
+          <button class="primary-button" data-open-add="frutas-verduras" type="button">Agregar producto</button>
+        </div>
+        <div class="product-grid" id="list-frutas-verduras"></div>
+      </section>
+
+      <section class="panel" id="panel-compras" aria-labelledby="heading-compras">
+        <div class="panel-header shopping-header">
+          <div>
+            <h2 id="heading-compras">Compras del mes</h2>
+            <p id="monthLabel">Lista mensual</p>
+          </div>
+          <div class="shopping-actions">
+            <button class="secondary-button" id="copyListButton" type="button">Copiar</button>
+            <button class="primary-button" id="shareListButton" type="button">Compartir</button>
+          </div>
+        </div>
+
+        <section class="shopping-strip" aria-label="Agregar item manual">
+          <input id="manualItemInput" type="text" maxlength="60" placeholder="Agregar algo a mano" autocomplete="off">
+          <button class="primary-button" id="addManualItemButton" type="button">Sumar a la lista</button>
+        </section>
+
+        <section class="shopping-board">
+          <div class="shopping-column">
+            <div class="section-title-row">
+              <h3>Faltantes automaticos</h3>
+              <span class="section-chip" id="autoCount">0</span>
+            </div>
+            <div class="shopping-list" id="autoShoppingList"></div>
+          </div>
+          <div class="shopping-column">
+            <div class="section-title-row">
+              <h3>Agregados por vos</h3>
+              <span class="section-chip" id="manualCount">0</span>
+            </div>
+            <div class="shopping-list" id="manualShoppingList"></div>
+          </div>
+        </section>
+
+        <section class="shopping-note">
+          <p>La lista del mes se arma sola con productos en cero y tambien te deja sumar cualquier extra.</p>
+        </section>
+      </section>
+
+      <section class="panel" id="panel-nutricion" aria-labelledby="heading-nutricion">
+        <div class="panel-header nutrition-header">
+          <div>
+            <h2 id="heading-nutricion">Nutricion</h2>
+            <p>Saca una foto o subi una imagen del producto para ver calorias estimadas y recetas sugeridas.</p>
+          </div>
+        </div>
+
+        <section class="nutrition-layout">
+          <article class="nutrition-capture">
+            <div class="section-title-row">
+              <h3>Analizar producto</h3>
+            </div>
+
+            <label class="upload-card" for="nutritionPhotoInput">
+              <input id="nutritionPhotoInput" type="file" accept="image/*" capture="environment">
+              <span class="upload-title">Foto del producto</span>
+              <span class="upload-copy">Toca para sacar una foto o elegir una imagen</span>
+            </label>
+
+            <div class="photo-preview hidden" id="photoPreviewWrap">
+              <img id="photoPreview" alt="Vista previa del producto">
+            </div>
+
+            <div class="nutrition-form-grid">
+              <label class="field">
+                <span>Nombre del producto</span>
+                <input id="nutritionProductInput" type="text" maxlength="60" list="knownProductsList" placeholder="Ej: Arroz o Leche" autocomplete="off">
+              </label>
+
+              <label class="field">
+                <span>Tipo</span>
+                <select id="nutritionCategoryInput">
+                  <option value="alacena">Alacena</option>
+                  <option value="heladera">Heladera</option>
+                  <option value="frutas-verduras">Frutas y verduras</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="nutrition-form-actions">
+              <button class="secondary-button" id="clearNutritionButton" type="button">Limpiar</button>
+              <button class="primary-button" id="analyzeNutritionButton" type="button">Ver info nutricional</button>
+            </div>
+          </article>
+
+          <article class="nutrition-result" id="nutritionResultCard">
+            <div class="nutrition-placeholder" id="nutritionPlaceholder">
+              <h3>Sin analisis todavia</h3>
+              <p>Cuando cargues un producto, vas a ver calorias estimadas, porcion sugerida y recetas para aprovecharlo.</p>
+            </div>
+
+            <div class="nutrition-result-body hidden" id="nutritionResultBody">
+              <div class="nutrition-result-top">
+                <div>
+                  <p class="eyebrow">Producto detectado</p>
+                  <h3 id="nutritionResultTitle">Producto</h3>
+                  <p class="nutrition-result-copy" id="nutritionResultMeta"></p>
+                </div>
+                <div class="nutrition-calorie-badge">
+                  <span>Kcal</span>
+                  <strong id="nutritionCalories">0</strong>
+                </div>
+              </div>
+
+              <div class="nutrition-stats">
+                <article class="nutrition-stat">
+                  <span>Porcion</span>
+                  <strong id="nutritionServing">-</strong>
+                </article>
+                <article class="nutrition-stat">
+                  <span>Tipo</span>
+                  <strong id="nutritionCategoryLabel">-</strong>
+                </article>
+                <article class="nutrition-stat">
+                  <span>Consejo</span>
+                  <strong id="nutritionTip">-</strong>
+                </article>
+              </div>
+
+              <section class="recipe-suggestions">
+                <div class="section-title-row">
+                  <h3>Recetas sugeridas</h3>
+                </div>
+                <div class="recipe-list" id="recipeList"></div>
+              </section>
+            </div>
+          </article>
+        </section>
+
+        <section class="nutrition-history">
+          <div class="section-title-row">
+            <h3>Ultimos analisis</h3>
+          </div>
+          <div class="history-list" id="nutritionHistoryList"></div>
+        </section>
+
+        <datalist id="knownProductsList"></datalist>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="productModal">
+    <form class="modal-card" id="productForm" method="dialog">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">Producto</p>
+          <h2 id="modalTitle">Agregar producto</h2>
+        </div>
+        <button class="icon-button" id="closeModalButton" type="button" aria-label="Cerrar">X</button>
+      </div>
+
+      <label class="field">
+        <span>Nombre</span>
+        <input id="productNameInput" name="nombre" type="text" maxlength="60" required autocomplete="off">
+      </label>
+
+      <label class="field">
+        <span>Categoria</span>
+        <select id="productCategoryInput" name="categoria">
+          <option value="alacena">Alacena</option>
+          <option value="heladera">Heladera</option>
+          <option value="frutas-verduras">Frutas y verduras</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Cantidad inicial</span>
+        <input id="productQuantityInput" name="cantidad" type="number" min="0" inputmode="numeric" value="0" required>
+      </label>
+
+      <label class="field">
+        <span>Minimo deseado</span>
+        <input id="productMinimumInput" name="minimo" type="number" min="0" inputmode="numeric" value="0" required>
+      </label>
+
+      <label class="field hidden" id="productExpiryFieldWrap">
+        <span>Fecha de vencimiento</span>
+        <input id="productExpiryInput" name="vencimiento" type="date">
+      </label>
+
+      <div class="modal-actions">
+        <button class="secondary-button" id="cancelModalButton" type="button">Cancelar</button>
+        <button class="primary-button" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="productCardTemplate">
+    <article class="product-card">
+      <div class="product-card-top">
+        <div>
+          <h3 class="product-name"></h3>
+          <p class="product-caption"></p>
+        </div>
+        <span class="product-badge hidden"></span>
+        <div class="product-actions">
+          <button class="icon-button" data-action="edit" type="button" aria-label="Editar">Editar</button>
+          <button class="icon-button danger" data-action="delete" type="button" aria-label="Borrar">Borrar</button>
+        </div>
+      </div>
+      <div class="counter">
+        <button class="counter-button" data-action="decrease" type="button" aria-label="Bajar cantidad">-</button>
+        <strong class="counter-value"></strong>
+        <button class="counter-button" data-action="increase" type="button" aria-label="Subir cantidad">+</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="shoppingItemTemplate">
+    <label class="shopping-item">
+      <input class="shopping-check" type="checkbox">
+      <span class="shopping-item-name"></span>
+      <button class="icon-button danger hidden" data-action="remove-manual" type="button" aria-label="Eliminar item">Quitar</button>
+    </label>
+  </template>
+
+  <template id="recipeCardTemplate">
+    <article class="recipe-card">
+      <h4 class="recipe-title"></h4>
+      <p class="recipe-copy"></p>
+    </article>
+  </template>
+
+  <template id="nutritionHistoryTemplate">
+    <article class="history-card">
+      <div>
+        <h4 class="history-title"></h4>
+        <p class="history-copy"></p>
+      </div>
+      <button class="secondary-button" data-action="reuse-nutrition" type="button">Ver de nuevo</button>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
